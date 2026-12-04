@@ -1,137 +1,153 @@
 <!doctype html>
 <html lang="sv">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>God Jul! Julplanering</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <main>
-      <header class="hero">
-        <div class="lights" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-          ><i></i>
-        </div>
-        <div class="snow" aria-hidden="true">
-          <span style="left: 8%; animation-delay: 0s">❄</span
-          ><span style="left: 24%; animation-delay: 2s">❅</span
-          ><span style="left: 41%; animation-delay: 4s">❄</span
-          ><span style="left: 58%; animation-delay: 1s">❅</span
-          ><span style="left: 74%; animation-delay: 3s">❄</span
-          ><span style="left: 90%; animation-delay: 5s">❅</span>
-        </div>
-        <h1>God Jul!</h1>
-        <p>Vem tar med vad, och vilka som bor i huset 🎄</p>
-      </header>
-      <section id="authGate" class="card" hidden>
-        <h2>Skriv in familjekoden</h2>
-        <form id="loginForm" class="row">
-          <input
-            id="loginPassword"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Familjekod"
-            required
-          />
-          <button class="btn" type="submit">Öppna</button>
-        </form>
-        <p id="authMessage" class="meta" role="status"></p>
-      </section>
-      <div id="appContent" hidden>
-        <div class="tabs">
-          <button id="t1" class="on">Inköpslista</button><button id="t2">Vem är i huset?</button>
-        </div>
 
-        <section id="p1">
-          <div class="card">
-            <details open>
-              <summary>Vilka kommer och vad ska de äta?</summary>
-              <div id="who" style="margin-top: 8px; overflow-x: auto"></div>
-            </details>
-          </div>
-          <div class="card">
-            <div class="row">
-              <input id="iWhat" placeholder="Vad ska köpas?" />
-              <select id="iCat" aria-label="Typ av måltid"></select>
-              <input id="iCatNew" placeholder="Ny typ, t.ex. Middag 24/12" hidden />
-              <input id="iQty" placeholder="Mängd, t.ex. 2" inputmode="decimal" />
-              <input id="iUnit" list="units" placeholder="Enhet, t.ex. kg" />
-              <datalist id="units">
-                <option value="st"></option>
-                <option value="paket"></option>
-                <option value="påsar"></option>
-                <option value="flaskor"></option>
-                <option value="kg"></option>
-                <option value="g"></option>
-                <option value="l"></option>
-                <option value="dl"></option>
-                <option value="rullar"></option>
-                <option value="burkar"></option>
-              </datalist>
-              <datalist id="buyers"></datalist>
-              <input id="iBuyer" list="buyers" placeholder="Vem köper?" />
-              <button class="btn" id="iAdd">Lägg till</button>
-            </div>
-          </div>
-          <div class="chips" id="chips"></div>
-          <div class="card" id="list"></div>
-        </section>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>God Jul! Julplanering</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
 
-        <section id="p2" hidden>
-          <div class="card">
-            <div class="row">
-              <input id="fName" placeholder="Familj, t.ex. Sarah med familj" />
-            </div>
-            <div class="row" style="margin-top: 8px">
-              <div class="col">
-                <label class="lb">Vuxna</label
-                ><input id="fAd" type="number" min="0" placeholder="0" />
-              </div>
-              <div class="col">
-                <label class="lb">Barn</label
-                ><input id="fKid" type="number" min="0" placeholder="0" />
-              </div>
-              <div class="col">
-                <label class="lb">Djur 🐾</label
-                ><input id="fPet" type="number" min="0" placeholder="0" />
-              </div>
-            </div>
-            <div class="row" style="margin-top: 8px; align-items: flex-end">
-              <div class="col">
-                <label class="lb">Kommer, dag</label><input id="fFrom" type="date" />
-              </div>
-              <div class="col">
-                <label class="lb">Kommer, tid på dagen</label
-                ><select id="fFromP"></select>
-              </div>
-            </div>
-            <div class="row" style="margin-top: 8px; align-items: flex-end">
-              <div class="col">
-                <label class="lb">Åker, dag</label><input id="fTo" type="date" />
-              </div>
-              <div class="col">
-                <label class="lb">Åker, tid på dagen</label
-                ><select id="fToP"></select>
-              </div>
-            </div>
-            <button class="btn" id="fAdd" style="margin-top: 10px; width: 100%">
-              Lägg till familj
-            </button>
-            <p class="meta" style="margin: 8px 0 0">
-              Frukost, lunch och middag räknas ut automatiskt av när familjen kommer och åker. Alla
-              dagar emellan räknas som hela dagar.
-            </p>
-          </div>
-          <div class="chips" id="sum"></div>
-          <div class="grid" id="grid"></div>
-          <div class="card" id="fams" style="margin-top: 12px"></div>
-        </section>
-        <div class="status" id="status"></div>
+<body>
+  <main>
+    <header class="hero">
+      <div class="lights" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
-    </main>
+      <div class="snow" aria-hidden="true">
+        <span style="left: 8%; animation-delay: 0s">❄</span><span style="left: 24%; animation-delay: 2s">❅</span><span
+          style="left: 41%; animation-delay: 4s">❄</span><span style="left: 58%; animation-delay: 1s">❅</span><span
+          style="left: 74%; animation-delay: 3s">❄</span><span style="left: 90%; animation-delay: 5s">❅</span>
+      </div>
+      <h1>God Jul!</h1>
+      <p>Vem tar med vad, och vilka som bor i huset 🎄</p>
+    </header>
+    <section id="authGate" class="card" hidden>
+      <h2>Skriv in familjekoden</h2>
+      <form id="loginForm" class="row">
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Familjekod" required />
+        <button class="btn" type="submit">Öppna</button>
+      </form>
+      <p id="authMessage" class="meta" role="status"></p>
+    </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="app.js"></script>
-  </body>
+    <div id="appContent" hidden>
+      <details class="card">
+        <summary>Så använder du julplaneringen 🎄</summary>
+        <div style="margin-top: 12px">
+          <p>
+            Välkommen till julens högkvarter! Här hjälps vi åt att hålla koll på julmaten, inköpen
+            och vilka som kommer.
+          </p>
+
+          <h3>🛒 Inköpslistan</h3>
+          <p>
+            Skriv in det som behöver handlas och lägg gärna till mängd, måltid och vem som fixar
+            det. När något är köpt bockar du av det — klart!
+          </p>
+
+          <h3>🏠 Vilka kommer?</h3>
+          <p>
+            Lägg till din familj och fyll i vilka dagar ni är här. Appen räknar ihop hur många vi
+            blir och vilka som äter frukost, lunch och middag.
+          </p>
+
+          <h3>✨ Allt på samma lista</h3>
+          <p>
+            Ändringarna sparas automatiskt och syns för alla som loggar in. Då slipper vi leta
+            efter den där inköpslistan som någon <em>absolut inte</em> lagt på ett säkert ställe.
+          </p>
+        </div>
+      </details>
+      <div class="tabs">
+        <button id="t1" class="on">Inköpslista</button><button id="t2">Vem är i huset?</button>
+      </div>
+
+      <section id="p1">
+        <div class="card">
+          <details open>
+            <summary>Vilka kommer och vad ska de äta?</summary>
+            <div id="who" style="margin-top: 8px; overflow-x: auto"></div>
+          </details>
+        </div>
+        <div class="card">
+          <div class="row">
+            <input id="iWhat" placeholder="Vad ska köpas?" />
+            <select id="iCat" aria-label="Typ av måltid"></select>
+            <input id="iCatNew" placeholder="Ny typ, t.ex. Middag 24/12" hidden />
+            <input id="iQty" placeholder="Mängd, t.ex. 2" inputmode="decimal" />
+            <input id="iUnit" list="units" placeholder="Enhet, t.ex. kg" />
+            <datalist id="units">
+              <option value="st"></option>
+              <option value="paket"></option>
+              <option value="påsar"></option>
+              <option value="flaskor"></option>
+              <option value="kg"></option>
+              <option value="g"></option>
+              <option value="l"></option>
+              <option value="dl"></option>
+              <option value="rullar"></option>
+              <option value="burkar"></option>
+            </datalist>
+            <datalist id="buyers"></datalist>
+            <input id="iBuyer" list="buyers" placeholder="Vem köper?" />
+            <button class="btn" id="iAdd">Lägg till</button>
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="card" id="list"></div>
+      </section>
+
+      <section id="p2" hidden>
+        <div class="card">
+          <div class="row">
+            <input id="fName" placeholder="Familj, t.ex. Sarah med familj" />
+          </div>
+          <div class="row" style="margin-top: 8px">
+            <div class="col">
+              <label class="lb">Vuxna</label><input id="fAd" type="number" min="0" placeholder="0" />
+            </div>
+            <div class="col">
+              <label class="lb">Barn</label><input id="fKid" type="number" min="0" placeholder="0" />
+            </div>
+            <div class="col">
+              <label class="lb">Djur 🐾</label><input id="fPet" type="number" min="0" placeholder="0" />
+            </div>
+          </div>
+          <div class="row" style="margin-top: 8px; align-items: flex-end">
+            <div class="col">
+              <label class="lb">Kommer, dag</label><input id="fFrom" type="date" />
+            </div>
+            <div class="col">
+              <label class="lb">Kommer, tid på dagen</label><select id="fFromP"></select>
+            </div>
+          </div>
+          <div class="row" style="margin-top: 8px; align-items: flex-end">
+            <div class="col">
+              <label class="lb">Åker, dag</label><input id="fTo" type="date" />
+            </div>
+            <div class="col">
+              <label class="lb">Åker, tid på dagen</label><select id="fToP"></select>
+            </div>
+          </div>
+          <button class="btn" id="fAdd" style="margin-top: 10px; width: 100%">
+            Lägg till familj
+          </button>
+          <p class="meta" style="margin: 8px 0 0">
+            Frukost, lunch och middag räknas ut automatiskt av när familjen kommer och åker. Alla
+            dagar emellan räknas som hela dagar.
+          </p>
+        </div>
+        <div class="chips" id="sum"></div>
+        <div class="grid" id="grid"></div>
+        <div class="card" id="fams" style="margin-top: 12px"></div>
+      </section>
+      <div class="status" id="status"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+
 </html>
