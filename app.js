@@ -71,18 +71,59 @@
       })[0] || {}
     );
   }
+  var base = null;
+  function cl(x) {
+    return JSON.parse(JSON.stringify(x));
+  }
+  function mergeList(R, L, B) {
+    var r = {}, l = {}, b = {}, out = [], seen = {};
+    R.forEach(function (x) { r[x.id] = x; });
+    L.forEach(function (x) { l[x.id] = x; });
+    B.forEach(function (x) { b[x.id] = x; });
+    R.concat(L).forEach(function (x) {
+      var id = x.id;
+      if (seen[id]) return;
+      seen[id] = 1;
+      if (l[id]) {
+        if (b[id] && JSON.stringify(l[id]) === JSON.stringify(b[id])) {
+          if (r[id]) out.push(r[id]);
+        } else out.push(l[id]);
+      } else if (!b[id] && r[id]) out.push(r[id]);
+    });
+    return out;
+  }
   function save() {
     try {
       localStorage.setItem("jul-state", JSON.stringify(state));
     } catch (e) {}
-    if (remoteReady) {
-      supabaseClient
-        .from("jul_state")
-        .upsert({ id: "julplanering", state: state, updated_at: new Date().toISOString() })
-        .then(function (result) {
-          if (result.error) $("status").textContent = "Kunde inte spara till den delade listan.";
-        });
-    }
+    if (!remoteReady) return;
+    var mine = cl(state),
+      bs = base || { items: [], families: [] };
+    supabaseClient
+      .from("jul_state")
+      .select("state")
+      .eq("id", "julplanering")
+      .maybeSingle()
+      .then(function (r) {
+        if (r.error) {
+          $("status").textContent = "Kunde inte spara till den delade listan.";
+          return;
+        }
+        var rem = norm(r.data ? cl(r.data.state) : {});
+        var m = {
+          items: mergeList(rem.items, mine.items, bs.items),
+          families: mergeList(rem.families, mine.families, bs.families),
+        };
+        base = cl(m);
+        state = cl(m);
+        return supabaseClient
+          .from("jul_state")
+          .upsert({ id: "julplanering", state: m, updated_at: new Date().toISOString() })
+          .then(function (res) {
+            if (res.error) $("status").textContent = "Kunde inte spara till den delade listan.";
+            else softRender();
+          });
+      });
   }
   function norm(s) {
     s = s || {};
@@ -846,7 +887,7 @@
     $("appContent").hidden = true;
     $("authGate").hidden = false;
     $("authMessage").textContent =
-      message || "Logga in med ett konto som har lagts till i Supabase.";
+      message || "Skriv in familjekoden för att öppna listan.";
   }
 
   async function loadSharedState(userId) {
@@ -886,6 +927,7 @@
 
     remoteReady = true;
     loadingUserId = null;
+    base = cl(state);
     renderAll();
     $("status").textContent = "Delad lista: ändringar sparas automatiskt";
     if (stateChannel) supabaseClient.removeChannel(stateChannel);
@@ -898,6 +940,7 @@
           if (!payload.new || !payload.new.state) return;
           var shared = norm(payload.new.state);
           state = { items: shared.items, families: shared.families };
+          base = cl(state);
           try {
             localStorage.setItem("jul-state", JSON.stringify(state));
           } catch (e) {}
@@ -907,35 +950,41 @@
       .subscribe();
   }
 
+  var FAMILY_EMAIL = "julplanering@example.com";
   $("loginForm").addEventListener("submit", async function (event) {
     event.preventDefault();
-    $("authMessage").textContent = "Loggar in…";
+    $("authMessage").textContent = "Öppnar…";
     var result = await supabaseClient.auth.signInWithPassword({
-      email: $("loginEmail").value.trim(),
+      email: FAMILY_EMAIL,
       password: $("loginPassword").value,
     });
-    if (result.error)
-      $("authMessage").textContent = "Inloggningen misslyckades. Kontrollera e-post och lösenord.";
-    else await loadSharedState(result.data.user.id);
-  });
-
-  $("logout").addEventListener("click", async function () {
-    await supabaseClient.auth.signOut();
-    showSignedOut("Du är utloggad.");
+    if (result.error) {
+      console.error("Supabase inloggning:", result.error);
+      $("authMessage").textContent = "Fel kod, försök igen.";
+    } else {
+      $("loginPassword").value = "";
+      await loadSharedState(result.data.user.id);
+    }
   });
 
   if (!window.supabase || !window.supabase.createClient) {
     showSignedOut("Kunde inte ladda Supabase-klienten. Kontrollera internetanslutningen.");
   } else {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    supabaseClient.auth.getSession().then(function (result) {
-      if (result.error) showSignedOut("Kunde inte kontrollera inloggningen.");
-      else if (result.data.session) loadSharedState(result.data.session.user.id);
-      else showSignedOut();
+    supabaseClient.auth.getSession().then(async function (result) {
+      if (result.error) {
+        showSignedOut("Kunde inte kontrollera inloggningen.");
+        return;
+      }
+      if (result.data.session) {
+        loadSharedState(result.data.session.user.id);
+        return;
+      }
+      showSignedOut();
     });
     supabaseClient.auth.onAuthStateChange(function (event, session) {
       if (session) loadSharedState(session.user.id);
-      else if (event === "SIGNED_OUT") showSignedOut("Du är utloggad.");
+      else if (event === "SIGNED_OUT") showSignedOut("Skriv in familjekoden igen.");
     });
   }
 })();

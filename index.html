@@ -25,23 +25,16 @@
         <p>Vem tar med vad, och vilka som bor i huset 🎄</p>
       </header>
       <section id="authGate" class="card" hidden>
-        <h2>Logga in till julplaneringen</h2>
+        <h2>Skriv in familjekoden</h2>
         <form id="loginForm" class="row">
-          <input
-            id="loginEmail"
-            type="email"
-            autocomplete="username"
-            placeholder="E-postadress"
-            required
-          />
           <input
             id="loginPassword"
             type="password"
             autocomplete="current-password"
-            placeholder="Lösenord"
+            placeholder="Familjekod"
             required
           />
-          <button class="btn" type="submit">Logga in</button>
+          <button class="btn" type="submit">Öppna</button>
         </form>
         <p id="authMessage" class="meta" role="status"></p>
       </section>
@@ -135,11 +128,10 @@
           <div class="card" id="fams" style="margin-top: 12px"></div>
         </section>
         <div class="status" id="status"></div>
-        <button class="lnk" id="logout" type="button">Logga ut</button>
       </div>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
