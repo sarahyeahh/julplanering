@@ -45,36 +45,31 @@
         </form>
         <p id="authMessage" class="meta" role="status"></p>
       </section>
-
-
       <div id="appContent" hidden>
-
         <details class="card">
-        <summary>Så använder du julplaneringen 🎄</summary>
-        <div style="margin-top: 12px">
-          <p>
-            Välkommen till julens högkvarter! Här hjälps vi åt att hålla koll på julmaten, inköpen, vilka som kommer och när.
-          </p>
+          <summary>Så använder du julplaneringen 🎄</summary>
+          <div style="margin-top: 12px">
+            <p>
+              Välkommen till julens högkvarter! Här hjälps vi åt att hålla koll på julmaten,
+              inköpen, vilka som kommer och när.
+            </p>
 
-          <h3>🛒 Inköpslistan</h3>
-          <p>
-            Skriv in det som behöver handlas och lägg gärna till mängd, måltid och vem som köper
-            det. När något är köpt bockar du av det — klart!
-          </p>
+            <h3>🛒 Inköpslistan</h3>
+            <p>
+              Skriv in det som behöver handlas och lägg gärna till mängd, måltid och vem som köper
+              det. När något är köpt bockar du av det — klart!
+            </p>
 
-          <h3>🏠 Vilka kommer?</h3>
-          <p>
-            Lägg till din familj och fyll i vilka dagar ni är här. Appen räknar ihop hur många vi
-            blir och vilka som äter frukost, lunch och middag.
-          </p>
+            <h3>🏠 Vilka kommer?</h3>
+            <p>
+              Lägg till din familj och fyll i vilka dagar ni är här. Appen räknar ihop hur många vi
+              blir och vilka som äter frukost, lunch och middag.
+            </p>
 
-          <h3>✨ Allt på samma lista</h3>
-          <p>
-            Ändringarna sparas automatiskt och syns för alla som loggar in.
-          </p>
-        </div>
-      </details>
-
+            <h3>✨ Allt på samma lista</h3>
+            <p>Ändringarna sparas automatiskt och syns för alla som loggar in.</p>
+          </div>
+        </details>
         <div class="tabs">
           <button id="t1" class="on">Inköpslista</button><button id="t2">Vilka kommer?</button>
         </div>
@@ -86,38 +81,52 @@
               <div id="who" style="margin-top: 8px; overflow-x: auto"></div>
             </details>
           </div>
-          <div class="card">
-            <div class="row">
-<div style="font-weight: 700; margin-bottom: 4px">
-  Vad behöver vi handla?
+          <div class="card addcard">
+  <h2 class="addtitle">Vad behöver vi handla?</h2>
+  <p class="meta addhint">Lägg gärna till mängd, måltid och vem som handlar.</p>
+  <div class="addrow">
+    <input id="iWhat" placeholder="Vad ska köpas?" aria-label="Vad ska köpas?" />
+  </div>
+  <div class="addgrid">
+    <div class="field">
+      <label for="iCat">Typ av måltid</label>
+      <select id="iCat"></select>
+      <input id="iCatNew" placeholder="Ny typ, t.ex. Middag 24/12" hidden />
+    </div>
+    <div class="field">
+      <label for="iTag">Etikett</label>
+      <input id="iTag" list="tags" placeholder="t.ex. Janssons" />
+    </div>
+    <div class="field">
+      <label for="iQty">Mängd</label>
+      <input id="iQty" inputmode="decimal" placeholder="t.ex. 2" />
+    </div>
+    <div class="field">
+      <label for="iUnit">Enhet</label>
+      <input id="iUnit" list="units" placeholder="t.ex. kg" />
+    </div>
+    <div class="field">
+      <label for="iBuyer">Vem köper?</label>
+      <input id="iBuyer" list="buyers" placeholder="Namn" />
+    </div>
+  </div>
+  <button class="btn addbtn" id="iAdd" type="button">Lägg till</button>
+  <datalist id="units">
+    <option value="st"></option>
+    <option value="paket"></option>
+    <option value="påsar"></option>
+    <option value="flaskor"></option>
+    <option value="kg"></option>
+    <option value="g"></option>
+    <option value="l"></option>
+    <option value="dl"></option>
+    <option value="rullar"></option>
+    <option value="burkar"></option>
+  </datalist>
+  <datalist id="buyers"></datalist>
+  <datalist id="tags"></datalist>
 </div>
-<div class="meta" style="margin-bottom: 8px">
-  Lägg gärna till mängd, måltid och vem som handlar.
-</div>
-              <input id="iWhat" placeholder="Vad ska köpas?" />
-              <select id="iCat" aria-label="Typ av måltid"></select>
-              <input id="iCatNew" placeholder="Ny typ, t.ex. Middag 24/12" hidden />
-              <input id="iTag" list="tags" placeholder="Etikett, t.ex. Janssons" />
-              <datalist id="tags"></datalist>
-              <input id="iQty" placeholder="Mängd, t.ex. 2" inputmode="decimal" />
-              <input id="iUnit" list="units" placeholder="Enhet, t.ex. kg" />
-              <datalist id="units">
-                <option value="st"></option>
-                <option value="paket"></option>
-                <option value="påsar"></option>
-                <option value="flaskor"></option>
-                <option value="kg"></option>
-                <option value="g"></option>
-                <option value="l"></option>
-                <option value="dl"></option>
-                <option value="rullar"></option>
-                <option value="burkar"></option>
-              </datalist>
-              <datalist id="buyers"></datalist>
-              <input id="iBuyer" list="buyers" placeholder="Vem köper?" />
-              <button class="btn" id="iAdd">Lägg till</button>
-            </div>
-          </div>
+
           <div class="chips" id="chips"></div>
           <div class="card" id="list"></div>
         </section>
