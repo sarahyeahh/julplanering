@@ -1,4 +1,26 @@
 (function () {
+  function dark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  var btn = document.getElementById("themeBtn");
+  if (!btn) return;
+  function icon() {
+    btn.textContent = dark() ? "\u2600" : "\u263E";
+    btn.title = dark() ? "Byt till ljust l\u00e4ge" : "Byt till m\u00f6rkt l\u00e4ge";
+  }
+  btn.addEventListener("click", function () {
+    var next = dark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("jul-theme", next);
+    } catch (e) {}
+    icon();
+  });
+  icon();
+})();
+(function () {
   var COLORS = [
     "#b3362f",
     "#2f6b4f",
@@ -245,6 +267,11 @@
   }
 
   /* inköp */
+  var editId = null;
+  var sortAZ = true;
+  try {
+    if (localStorage.getItem("jul-sort") === "own") sortAZ = false;
+  } catch (e) {}
   var PRESETS = ["Frukost", "Lunch", "Middag", "Fika", "Dryck", "Övrigt"];
   function fillCats(want) {
     var s = $("iCat"),
@@ -282,6 +309,7 @@
       what: w,
       buyer: $("iBuyer").value.trim(),
       cat: c,
+      tag: $("iTag").value.trim(),
       qty: $("iQty").value.trim(),
       unit: $("iUnit").value.trim(),
       done: false,
@@ -290,6 +318,7 @@
     $("iQty").value = "";
     $("iUnit").value = "";
     $("iCatNew").value = "";
+    $("iTag").value = "";
     save();
     fillCats(c);
     renderItems();
@@ -381,6 +410,69 @@
     if (day === null) return " · ingen anmäld ännu";
     return " · " + (s < 0 ? people(day) : mealPeople(day, s)) + " personer";
   }
+  function tagHue(t) {
+    var n = 0;
+    for (var k = 0; k < t.length; k++) n = (n * 31 + t.charCodeAt(k)) % 360;
+    return n;
+  }
+  function itemEditor(i) {
+    var cats = [];
+    state.items.forEach(function (x) {
+      if (x.cat && cats.indexOf(x.cat) < 0) cats.push(x.cat);
+    });
+    PRESETS.forEach(function (c) {
+      if (cats.indexOf(c) < 0) cats.push(c);
+    });
+    var opts = [["", "Ingen typ"]].concat(
+      cats.map(function (c) {
+        return [c, c];
+      }),
+    );
+    var name = h("input", {
+      value: i.what,
+      placeholder: "Namn",
+      on: {
+        change: function () {
+          var v = name.value.trim();
+          if (v) {
+            I(i.id).what = v;
+            save();
+            renderItems();
+          }
+        },
+      },
+    });
+    var cat = sel(opts, i.cat || "", function (v) {
+      I(i.id).cat = v;
+      save();
+      renderItems();
+    });
+    var tag = h("input", {
+      value: i.tag || "",
+      placeholder: "Etikett, t.ex. Janssons",
+      list: "tags",
+      on: {
+        change: function () {
+          I(i.id).tag = tag.value.trim();
+          save();
+          renderItems();
+        },
+      },
+    });
+    var ok = h("button", {
+      className: "btn",
+      text: "Klar",
+      on: {
+        click: function () {
+          editId = null;
+          renderItems();
+        },
+      },
+    });
+    return h("div", { className: "ed" }, [
+      h("div", { className: "row" }, [name, cat, tag, ok]),
+    ]);
+  }
   function renderItems() {
     var buyers = [];
     state.items.forEach(function (i) {
@@ -442,6 +534,31 @@
         );
       });
     }
+    if (state.items.length)
+      chips.appendChild(
+        h("button", {
+          className: "chip",
+          text: sortAZ ? "Sortering: A\u2013\u00d6" : "Sortering: egen ordning",
+          on: {
+            click: function () {
+              sortAZ = !sortAZ;
+              try {
+                localStorage.setItem("jul-sort", sortAZ ? "az" : "own");
+              } catch (e) {}
+              renderItems();
+            },
+          },
+        }),
+      );
+    var tl = $("tags"),
+      tg = [];
+    tl.textContent = "";
+    state.items.forEach(function (i) {
+      if (i.tag && tg.indexOf(i.tag) < 0) {
+        tg.push(i.tag);
+        tl.appendChild(h("option", { value: i.tag }));
+      }
+    });
     var list = $("list");
     list.textContent = "";
     var shown = state.items.filter(function (i) {
@@ -452,8 +569,13 @@
       var c = i.cat || "";
       if (order.indexOf(c) < 0) order.push(c);
     });
+    function sk(i) {
+      return (i.tag || i.what || "") + "|" + (i.what || "");
+    }
     shown = shown.slice().sort(function (a, b) {
-      return order.indexOf(a.cat || "") - order.indexOf(b.cat || "");
+      var d = order.indexOf(a.cat || "") - order.indexOf(b.cat || "");
+      if (d || !sortAZ) return d;
+      return sk(a).localeCompare(sk(b), "sv", { sensitivity: "base" });
     });
     if (!shown.length) {
       list.appendChild(
@@ -488,6 +610,10 @@
         },
       });
       var t = h("div", { className: "t" }, [h("b", { text: i.what })]);
+      if (i.tag)
+        t.appendChild(
+          h("span", { className: "tag", text: i.tag, style: "--h:" + tagHue(i.tag) }),
+        );
       var qty = h("input", {
         className: "qty",
         value: i.qty || "",
@@ -539,11 +665,23 @@
           },
         },
       });
+      var edit = h("button", {
+        className: "btn x",
+        text: "\u270E",
+        "aria-label": "\u00c4ndra",
+        on: {
+          click: function () {
+            editId = editId === i.id ? null : i.id;
+            renderItems();
+          },
+        },
+      });
       var row = h("div", { className: "item" + (i.done ? " done" : "") }, [
         cb,
         t,
-        h("div", { className: "ctl" }, [qty, un, by, del]),
+        h("div", { className: "ctl" }, [qty, un, by, edit, del]),
       ]);
+      if (editId === i.id) row.appendChild(itemEditor(i));
       list.appendChild(row);
     });
   }

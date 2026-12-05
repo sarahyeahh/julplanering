@@ -307,11 +307,13 @@ select {
 }
 .cat {
   font-weight: 700;
-  margin: 14px 0 2px;
+  margin: 24px 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--red);
   color: var(--red);
-  font-size: 0.82rem;
+  font-size: 1.2rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 .cat:first-child {
   margin-top: 0;
@@ -427,4 +429,29 @@ label.lb {
   color: var(--mute);
   display: block;
   margin: 0 0 2px;
+}
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: hsl(var(--h, 210) 55% 38%);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.themebtn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff8e7;
+  font-size: 1.15rem;
+  cursor: pointer;
 }
