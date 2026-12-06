@@ -1030,7 +1030,7 @@
     range().forEach(function (n) {
       var d = new Date(n),
         ds = d.getUTCDate() + "/" + (d.getUTCMonth() + 1);
-      for (var s = 0; s < 3; s++) if (mealPeople(n, s) > 0) out.push(MEALN[s] + " " + ds);
+      for (var s = 1; s < 3; s++) if (mealPeople(n, s) > 0) out.push(MEALN[s] + " " + ds);
     });
     return out;
   }
@@ -1038,6 +1038,28 @@
     var box = $("mealPlan");
     if (!box) return;
     box.textContent = "";
+    var fInput = h("input", {
+      value: (state.meals || {}).frukost || "",
+      placeholder: "Vad äter vi till frukost? t.ex. Smörgås och gröt",
+      on: {
+        change: function () {
+          var v = fInput.value.trim();
+          if (!state.meals) state.meals = {};
+          if (v) state.meals.frukost = v;
+          else delete state.meals.frukost;
+          save();
+        },
+      },
+    });
+    box.appendChild(
+      h("div", { className: "card" }, [
+        h("div", { className: "cat", text: "Frukost" }),
+        h("div", { className: "mealrow" }, [
+          h("div", { className: "mealname" }, [h("b", { text: "Alla dagar" })]),
+          fInput,
+        ]),
+      ]),
+    );
     var days = range();
     if (!days.length) {
       box.appendChild(
@@ -1050,7 +1072,7 @@
     }
     days.forEach(function (n) {
       var card = h("div", { className: "card" }, [h("div", { className: "cat", text: fmt(n) })]);
-      for (var s = 0; s < 3; s++) {
+      for (var s = 1; s < 3; s++) {
         (function (s) {
           var p = mealPeople(n, s);
           if (!p) return;
@@ -1098,7 +1120,7 @@
           );
         })(s);
       }
-      box.appendChild(card);
+      if (card.children.length > 1) box.appendChild(card);
     });
   }
   function renderAll() {
