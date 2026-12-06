@@ -271,7 +271,7 @@ select {
   flex: 0 0 auto;
 }
 .qty {
-  flex: 0 0 54px;
+  flex: 0 0 64px;
   padding: 6px 8px;
   font-size: 0.88rem;
   text-align: right;
