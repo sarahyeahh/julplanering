@@ -500,3 +500,23 @@ label.lb {
 [hidden] {
   display: none !important;
 }
+
+.mealrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.cat + .mealrow {
+  border-top: 0;
+}
+.mealname {
+  flex: 0 0 110px;
+  display: flex;
+  flex-direction: column;
+}
+.mealrow input {
+  flex: 1 1 160px;
+}

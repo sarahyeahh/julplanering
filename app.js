@@ -37,7 +37,7 @@
     DAY = 86400000;
   var ARR = ["förmiddag (före lunch)", "eftermiddag (före middag)", "kväll (efter middag)"];
   var DEP = ["förmiddag (efter frukost)", "eftermiddag (efter lunch)", "kväll (efter middag)"];
-  var state = { items: [], families: [] },
+  var state = { items: [], families: [], meals: {} },
     filter = "",
     openId = null,
     supabaseClient = null,
@@ -114,13 +114,36 @@
     });
     return out;
   }
+  function mergeMap(R, L, B) {
+    R = R || {};
+    L = L || {};
+    B = B || {};
+    var out = {},
+      keys = {};
+    Object.keys(R)
+      .concat(Object.keys(L))
+      .forEach(function (k) {
+        keys[k] = 1;
+      });
+    Object.keys(keys).forEach(function (k) {
+      var inL = k in L,
+        inB = k in B,
+        inR = k in R;
+      if (inL) {
+        if (inB && L[k] === B[k]) {
+          if (inR) out[k] = R[k];
+        } else out[k] = L[k];
+      } else if (!inB && inR) out[k] = R[k];
+    });
+    return out;
+  }
   function save() {
     try {
       localStorage.setItem("jul-state", JSON.stringify(state));
     } catch (e) {}
     if (!remoteReady) return;
     var mine = cl(state),
-      bs = base || { items: [], families: [] };
+      bs = base || { items: [], families: [], meals: {} };
     supabaseClient
       .from("jul_state")
       .select("state")
@@ -135,6 +158,7 @@
         var m = {
           items: mergeList(rem.items, mine.items, bs.items),
           families: mergeList(rem.families, mine.families, bs.families),
+          meals: mergeMap(rem.meals, mine.meals, bs.meals),
         };
         base = cl(m);
         state = cl(m);
@@ -167,14 +191,21 @@
       }
       if (f.pets == null) f.pets = 0;
     });
-    return { items: it, families: fs, dirty: dirty };
+    var ms = s.meals && typeof s.meals === "object" && !Array.isArray(s.meals) ? s.meals : {};
+    return { items: it, families: fs, meals: ms, dirty: dirty };
   }
   function tab(n) {
     $("p1").hidden = n !== 1;
     $("p2").hidden = n !== 2;
+    if ($("p3")) $("p3").hidden = n !== 3;
     $("t1").className = n === 1 ? "on" : "";
     $("t2").className = n === 2 ? "on" : "";
+    if ($("t3")) $("t3").className = n === 3 ? "on" : "";
   }
+  if ($("t3"))
+    $("t3").onclick = function () {
+      tab(3);
+    };
   $("t1").onclick = function () {
     tab(1);
   };
@@ -287,6 +318,9 @@
     });
     PRESETS.forEach(function (p) {
       if (seen.indexOf(p) < 0) seen.push(p);
+    });
+    slotCats().forEach(function (c) {
+      if (seen.indexOf(c) < 0) seen.push(c);
     });
     seen.forEach(function (c) {
       add(c, c);
@@ -408,7 +442,8 @@
       if (d.getUTCDate() === +m[1] && d.getUTCMonth() + 1 === +m[2]) day = n;
     });
     if (day === null) return " · ingen anmäld ännu";
-    return " · " + (s < 0 ? people(day) : mealPeople(day, s)) + " personer";
+    var note = day !== null && s >= 0 ? (state.meals || {})[slotKey(day, s)] : "";
+    return " · " + (s < 0 ? people(day) : mealPeople(day, s)) + " personer" + (note ? " · " + note : "");
   }
   function tagHue(t) {
     var n = 0;
@@ -421,6 +456,9 @@
       if (x.cat && cats.indexOf(x.cat) < 0) cats.push(x.cat);
     });
     PRESETS.forEach(function (c) {
+      if (cats.indexOf(c) < 0) cats.push(c);
+    });
+    slotCats().forEach(function (c) {
       if (cats.indexOf(c) < 0) cats.push(c);
     });
     var opts = [["", "Ingen typ"]].concat(
@@ -983,10 +1021,92 @@
       );
     });
   }
+  var MEALN = ["Frukost", "Lunch", "Middag"];
+  function slotKey(n, s) {
+    return new Date(n).toISOString().slice(0, 10) + ":" + s;
+  }
+  function slotCats() {
+    var out = [];
+    range().forEach(function (n) {
+      var d = new Date(n),
+        ds = d.getUTCDate() + "/" + (d.getUTCMonth() + 1);
+      for (var s = 0; s < 3; s++) if (mealPeople(n, s) > 0) out.push(MEALN[s] + " " + ds);
+    });
+    return out;
+  }
+  function renderMeals() {
+    var box = $("mealPlan");
+    if (!box) return;
+    box.textContent = "";
+    var days = range();
+    if (!days.length) {
+      box.appendChild(
+        h("div", {
+          className: "empty",
+          text: "Ingen har anmält sig ännu. Lägg till familjer under Vilka kommer? så dyker dagarna upp här.",
+        }),
+      );
+      return;
+    }
+    days.forEach(function (n) {
+      var card = h("div", { className: "card" }, [h("div", { className: "cat", text: fmt(n) })]);
+      for (var s = 0; s < 3; s++) {
+        (function (s) {
+          var p = mealPeople(n, s);
+          if (!p) return;
+          var key = slotKey(n, s);
+          var cur = (state.meals || {})[key] || "";
+          var input = h("input", {
+            value: cur,
+            placeholder: "Vad blir det? t.ex. Rester",
+            on: {
+              change: function () {
+                var v = input.value.trim();
+                if (!state.meals) state.meals = {};
+                if (v) state.meals[key] = v;
+                else delete state.meals[key];
+                save();
+                renderItems();
+                renderChips();
+              },
+            },
+          });
+          var rest = h("button", {
+            className: "chip" + (cur === "Rester" ? " on" : ""),
+            type: "button",
+            text: "Rester",
+            on: {
+              click: function () {
+                if (!state.meals) state.meals = {};
+                if (cur === "Rester") delete state.meals[key];
+                else state.meals[key] = "Rester";
+                save();
+                renderAll();
+              },
+            },
+          });
+          function renderChips() {}
+          card.appendChild(
+            h("div", { className: "mealrow" }, [
+              h("div", { className: "mealname" }, [
+                h("b", { text: MEALN[s] }),
+                h("span", { className: "meta", text: p + " pers" }),
+              ]),
+              input,
+              rest,
+            ]),
+          );
+        })(s);
+      }
+      box.appendChild(card);
+    });
+  }
   function renderAll() {
+    fillCats();
     renderItems();
     renderFams();
     renderWho();
+    renderMeals();
   }
   function softRender() {
     var a = document.activeElement;
@@ -1007,7 +1127,7 @@
     var raw = localStorage.getItem("jul-state");
     if (raw) {
       var r0 = norm(JSON.parse(raw));
-      state = { items: r0.items, families: r0.families };
+      state = { items: r0.items, families: r0.families, meals: r0.meals };
     }
   } catch (e) {}
 
@@ -1049,7 +1169,7 @@
 
     if (result.data) {
       var shared = norm(result.data.state);
-      state = { items: shared.items, families: shared.families };
+      state = { items: shared.items, families: shared.families, meals: shared.meals };
       try {
         localStorage.setItem("jul-state", JSON.stringify(state));
       } catch (e) {}
@@ -1077,7 +1197,7 @@
         function (payload) {
           if (!payload.new || !payload.new.state) return;
           var shared = norm(payload.new.state);
-          state = { items: shared.items, families: shared.families };
+          state = { items: shared.items, families: shared.families, meals: shared.meals };
           base = cl(state);
           try {
             localStorage.setItem("jul-state", JSON.stringify(state));
